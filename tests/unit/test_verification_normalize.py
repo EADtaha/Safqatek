@@ -99,6 +99,7 @@ def test_parse_amount_mad_converts_to_mad(brut, expected):
 
 @pytest.mark.parametrize("brut", [
     "", "aucun montant", "1,5 EUR", "entre 1 et 2 MDH", "1.500 DH", "100 USD",
+    "2 %", "2 pour cent", "2 pourcent",
 ])
 def test_parse_amount_mad_rejects_ambiguous_or_foreign(brut):
     assert parse_amount_mad(brut) is None

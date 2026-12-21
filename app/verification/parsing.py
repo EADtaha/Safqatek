@@ -31,6 +31,7 @@ _TEXT_DATE_CAPTURE_RE = re.compile(
 _FOREIGN_CURRENCY_RE = re.compile(r"\b(?:eur|usd|gbp|chf|cad|jpy|cny)\b|[€$£¥]")
 _MDH_RE = re.compile(r"\bmdh\b")
 _MILLION_RE = re.compile(r"\bmillions?\b")
+_PERCENT_RE = re.compile(r"%|\bpour\s*cent\b|\bpourcent\b")
 
 
 def parse_number_literal(token: str) -> Decimal | None:
@@ -124,6 +125,8 @@ def parse_amount_mad(brut: str) -> Decimal | None:
         return None
     norm = normalize_exact(brut)
     if _FOREIGN_CURRENCY_RE.search(norm):
+        return None
+    if _PERCENT_RE.search(norm):
         return None
     if _MDH_RE.search(norm) or _MILLION_RE.search(norm):
         value *= Decimal(1_000_000)

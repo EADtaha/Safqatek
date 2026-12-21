@@ -46,8 +46,8 @@ class TenderFields:
     reference: str | None = None
     maitre_ouvrage: str | None = None
     objet: str | None = None
-    date_limite: dict | None = None          # {brut, valeur, page}
-    caution_provisoire: dict | None = None   # {brut, montant, forme, page}
+    date_limite: dict | None = None          # {brut, valeur, page, file_id}
+    caution_provisoire: dict | None = None   # {brut, montant, forme, page, file_id}
     criteres_attribution: list = field(default_factory=list)
     conflicts: list = field(default_factory=list)
     """Conflicting field values from different windows.

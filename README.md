@@ -20,7 +20,7 @@ produce a compliance matrix, gap report and technical-memo outline.
 | Ingestion (`app/ingestion/`) — magic bytes, safe ZIP, DOCX→PDF, PyMuPDF text | done |
 | Extraction (`app/extraction/`) — windowing, LLM orchestration, merge/dedup | done |
 | LLM layer (`app/llm/`) — OpenAI-compatible client, disk cache, Pydantic schema | done |
-| Verification (`app/verification/`) — excerpt, numbers/dates, params, omission guard | done |
+| Verification (`app/verification/`) — excerpts, params, tender fields, omission guard | done |
 | Rules (`app/rules/`) — deterministic R1–R7 with `À vérifier` guard | done |
 | DB, FastAPI/HTMX UI, review, outline, PDF export | not started |
 

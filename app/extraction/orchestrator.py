@@ -218,6 +218,7 @@ def _merge_tender_fields_from_llm(
 
     if new.date_limite is not None:
         new_val = new.date_limite.model_dump()
+        new_val["file_id"] = window.file_id
         if accumulated.date_limite is None:
             accumulated.date_limite = new_val
         elif accumulated.date_limite != new_val:
@@ -230,6 +231,7 @@ def _merge_tender_fields_from_llm(
 
     if new.caution_provisoire is not None:
         new_val = new.caution_provisoire.model_dump()
+        new_val["file_id"] = window.file_id
         if accumulated.caution_provisoire is None:
             accumulated.caution_provisoire = new_val
         elif accumulated.caution_provisoire != new_val:

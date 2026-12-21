@@ -11,6 +11,9 @@ from app.verification.models import (
     ParamCheck,
     VerificationResult,
     VerificationState,
+    VerifiedCaution,
+    VerifiedDateLimite,
+    VerifiedTenderFields,
 )
 from app.verification.normalize import (
     contains_exact_phrase,
@@ -31,6 +34,11 @@ from app.verification.parsing import (
     parse_french_date,
     parse_number_literal,
 )
+from app.verification.tender import (
+    verify_caution_provisoire,
+    verify_date_limite,
+    verify_tender_fields,
+)
 
 __all__ = [
     "ExcerptCheck",
@@ -38,6 +46,9 @@ __all__ = [
     "ParamCheck",
     "VerificationResult",
     "VerificationState",
+    "VerifiedCaution",
+    "VerifiedDateLimite",
+    "VerifiedTenderFields",
     "contains_exact_phrase",
     "extract_dates",
     "extract_numbers",
@@ -48,8 +59,11 @@ __all__ = [
     "parse_count_int",
     "parse_french_date",
     "parse_number_literal",
+    "verify_caution_provisoire",
+    "verify_date_limite",
     "verify_excerpt",
     "verify_params",
     "verify_requirement",
     "verify_requirements",
+    "verify_tender_fields",
 ]

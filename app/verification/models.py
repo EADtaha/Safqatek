@@ -6,6 +6,8 @@ Pure dataclasses: no I/O, no LLM, no database (steering §9, dependency directio
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import date
+from decimal import Decimal
 from typing import Any, Literal
 
 VerificationState = Literal["verified", "ocr_only", "image_only", "failed"]
@@ -49,3 +51,41 @@ class OmissionCandidate:
     file_id: str
     page: int
     keyword: str
+
+
+@dataclass
+class VerifiedDateLimite:
+    """Verified tender deadline. Field names match ``rules.DateLimite`` so the
+    rules engine can consume it directly (duck typing, no import cycle)."""
+
+    valeur: date | None
+    verification_state: VerificationState
+    brut: str | None = None
+    page: int | None = None
+    file_id: str | None = None
+    reasons: list[str] = field(default_factory=list)
+    used_next_page: bool = False
+    ocr_confirmed: bool = False
+
+
+@dataclass
+class VerifiedCaution:
+    """Verified provisional guarantee. Field names match ``rules.CautionProvisoire``."""
+
+    montant: Decimal | None
+    forme: str | None
+    verification_state: VerificationState
+    brut: str | None = None
+    page: int | None = None
+    file_id: str | None = None
+    reasons: list[str] = field(default_factory=list)
+    used_next_page: bool = False
+    ocr_confirmed: bool = False
+
+
+@dataclass
+class VerifiedTenderFields:
+    """Verified tender-level date and provisional guarantee (may be absent)."""
+
+    date_limite: VerifiedDateLimite | None = None
+    caution_provisoire: VerifiedCaution | None = None

@@ -8,10 +8,10 @@ from typing import Any
 from app.verification.normalize import normalize_text
 
 from app.rules.helpers import OCR_WARNING, is_decimal_amount
-from app.rules.models import CautionProvisoire, Check, RuleConfig
+from app.rules.models import Check, RuleConfig
 
 
-def _caution_usable(caution: CautionProvisoire) -> bool:
+def _caution_usable(caution: Any) -> bool:
     state = caution.verification_state
     if state == "verified":
         return True
@@ -20,7 +20,7 @@ def _caution_usable(caution: CautionProvisoire) -> bool:
 
 def _caution_check(
     profile: Any,
-    caution: CautionProvisoire | None,
+    caution: Any,
     statut: str,
     justification: str,
 ) -> Check:
@@ -41,7 +41,7 @@ def _caution_check(
 
 
 def check_caution(
-    caution: CautionProvisoire | None,
+    caution: Any,
     profile: Any,
     config: Any,
     rules_config: RuleConfig,

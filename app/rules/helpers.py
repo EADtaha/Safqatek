@@ -8,7 +8,6 @@ from typing import Any
 
 from app.rules.models import (
     Check,
-    DateLimite,
     Gravite,
     Statut,
 )
@@ -60,20 +59,29 @@ def is_ocr_unconfirmed(requirement: Any) -> bool:
 
 
 def resolve_deadline(date_limite: Any) -> tuple[date | None, bool]:
-    """Return ``(date, usable)``; a usable deadline is verified (or OCR-confirmed)."""
-    if isinstance(date_limite, DateLimite):
-        state = date_limite.verification_state
-        usable = state == "verified" or (state == "ocr_only" and date_limite.ocr_confirmed)
-        if not usable or date_limite.valeur is None:
-            return None, False
-        return date_limite.valeur, True
+    """Return ``(date, usable)``; a usable deadline is verified (or OCR-confirmed).
+
+    Accepts a plain ``date``, a ``DateLimite``, or any object with the same
+    attributes (such as ``verification.VerifiedDateLimite``).
+    """
     if date_limite is None:
         return None, False
     if isinstance(date_limite, datetime):
         return date_limite.date(), True
     if isinstance(date_limite, date):
         return date_limite, True
-    return None, False
+    state = getattr(date_limite, "verification_state", None)
+    if state is None:
+        return None, False
+    valeur = getattr(date_limite, "valeur", None)
+    if isinstance(valeur, datetime):
+        valeur = valeur.date()
+    usable = state == "verified" or (
+        state == "ocr_only" and bool(getattr(date_limite, "ocr_confirmed", False))
+    )
+    if not usable or not isinstance(valeur, date):
+        return None, False
+    return valeur, True
 
 
 def requirement_params(requirement: Any) -> dict:
