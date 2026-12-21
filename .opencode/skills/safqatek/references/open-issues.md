@@ -14,7 +14,11 @@ Last verified: 2026-12-21 after F01 (`docs/reports/F01-orchestrator-failure-cach
 
 ## Remaining
 
-- No verification/rules/DB/API/UI/export modules yet (see pipeline table in SKILL.md).
+- Verification (F02) and rules R1–R7 (F03) done; DB/API/UI/export modules still to build (see SKILL.md).
+- `RuleConfig` domain data (known doc types, days needed, qualification order) is passed by callers; config YAML is still OPEN.
+- Tender-level date/caution verification wiring into `DateLimite`/`CautionProvisoire` is not built yet.
+- Omission guard takes keywords as an argument; the config YAML keyword list is still OPEN.
+- OCR/image page ingestion is not implemented yet, though verification handles those states.
 - No Docker Compose, no `config/*.yaml`, no `scripts/seed.py` (needs team decisions on
   document types, qualification classes, eliminatory keywords — §18 OPEN).
 - `tesseract` is not installed in this environment; OCR tests cannot run until

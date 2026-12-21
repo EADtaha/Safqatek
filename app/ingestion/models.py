@@ -26,7 +26,7 @@ class SourceFile:
 class Page:
     file_id: str                   # References SourceFile.id
     num: int                       # 1-based
-    method: Literal["native"]
+    method: Literal["native", "ocr", "image"]
     text: str                      # Empty string for image-only pages; never omitted
 
 

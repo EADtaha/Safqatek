@@ -34,7 +34,9 @@ class ExtractedRequirement:
     extrait_source: str # Verbatim excerpt returned by the LLM
     confiance: float    # [0.0, 1.0]
     structured_params: dict
-    verification_state: Literal["pending", "verified", "failed"] = "pending"
+    verification_state: Literal[
+        "pending", "verified", "ocr_only", "image_only", "failed"
+    ] = "pending"
 
 
 @dataclass
