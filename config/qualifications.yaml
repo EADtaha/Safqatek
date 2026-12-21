@@ -1,0 +1,8 @@
+# Ordre des classes de qualification par secteur, de la plus basse à la plus haute
+# (steering §4, §18 OPEN). Source officielle requise.
+# qualification_order:
+#   BTP:
+#     - B1
+#     - B2
+#     - B3
+qualification_order: {}

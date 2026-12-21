@@ -15,7 +15,7 @@ Last verified: 2026-12-21 after F01 (`docs/reports/F01-orchestrator-failure-cach
 ## Remaining
 
 - Verification (F02, F04) and rules R1–R7 (F03) done; DB/API/UI/export modules still to build (see SKILL.md).
-- `RuleConfig` domain data (known doc types, days needed, qualification order) is passed by callers; config YAML is still OPEN.
+- `config/*.yaml` loader done (F05) with valid empty files; verified domain data (doc types, days needed, qualification order, eliminatory keywords) is still OPEN (§18).
 - Tender scalar fields (reference, maître d'ouvrage, objet) are not verified yet.
 - Omission guard takes keywords as an argument; the config YAML keyword list is still OPEN.
 - OCR/image page ingestion is not implemented yet, though verification handles those states.

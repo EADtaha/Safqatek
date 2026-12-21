@@ -40,7 +40,8 @@ If a request conflicts with the steering file, stop and ask. Do not guess.
 | FastAPI routes + HTMX/Jinja2/PicoCSS UI (French) | `app/api/`, `app/ui/` | **not started** (§12) |
 | Human review + correction log | — | **not started** (§11) |
 | Memo outline + PDF export (WeasyPrint) | `app/outline/`, `app/export/` | **not started** (§13) |
-| Config YAML, Docker, seed, `docs/reports/` | `config/`, `scripts/`, `docs/` | **not started** |
+| Config YAML loader + empty `config/*.yaml` | `app/config.py`, `config/` | done (F05); domain data OPEN |
+| Docker, seed, `docs/reports/` | `scripts/`, `docs/` | reports done; Docker/seed **not started** |
 
 See `references/open-issues.md` for verified defects and gaps.
 

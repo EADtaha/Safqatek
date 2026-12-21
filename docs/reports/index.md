@@ -4,3 +4,4 @@
 - [[F02-verification-module]] — deterministic excerpt/param verification + omission guard (done, 2026-12-21)
 - [[F03-rules-engine]] — deterministic rules engine R1–R7 (done, 2026-12-21)
 - [[F04-tender-field-verification]] — date limite / caution provisoire verification (done, 2026-12-21)
+- [[F05-domain-config-loader]] — YAML domain configuration loader + empty config files (done, 2026-12-21)

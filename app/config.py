@@ -17,8 +17,12 @@ Usage::
 """
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Mapping
+
+import yaml
+from yaml import YAMLError
 
 
 def _load_dotenv() -> None:
@@ -142,3 +146,172 @@ class Config:
             OCR_LANGS=_str("OCR_LANGS", "fra"),
             TIMEZONE=_str("TIMEZONE", "Africa/Casablanca"),
         )
+
+
+# ── Domain configuration (config/*.yaml) ───────────────────────────────────────
+
+class DomainConfigError(ValueError):
+    """Invalid or missing domain configuration file."""
+
+
+@dataclass(frozen=True)
+class DocumentTypeInfo:
+    label: str
+    days_needed: int | None = None
+
+
+@dataclass(frozen=True)
+class DomainData:
+    """Verified domain data loaded from ``config/*.yaml``.
+
+    Exposes ``known_doc_types``, ``days_needed`` and ``qualification_order``
+    compatible with ``app.rules.RuleConfig`` (duck typing). Missing or empty
+    data is valid and leads to safe ``À vérifier`` behaviour in the rules.
+    """
+
+    document_types: Mapping[str, DocumentTypeInfo] = field(default_factory=dict)
+    eliminatory_keywords: tuple[str, ...] = ()
+    qualification_order: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
+
+    @property
+    def known_doc_types(self) -> frozenset[str]:
+        return frozenset(self.document_types)
+
+    @property
+    def days_needed(self) -> dict[str, int]:
+        return {
+            name: info.days_needed
+            for name, info in self.document_types.items()
+            if info.days_needed is not None
+        }
+
+
+def _load_yaml_file(path: Path) -> dict:
+    if not path.is_file():
+        raise DomainConfigError(f"Fichier de configuration manquant : {path.name}")
+    try:
+        with path.open(encoding="utf-8") as handle:
+            data = yaml.safe_load(handle)
+    except (OSError, YAMLError) as exc:
+        raise DomainConfigError(f"YAML invalide dans {path.name}") from exc
+    if data is None:
+        return {}
+    if not isinstance(data, dict):
+        raise DomainConfigError(f"La racine de {path.name} doit être un objet YAML")
+    return data
+
+
+def _load_document_types(path: Path) -> dict[str, DocumentTypeInfo]:
+    data = _load_yaml_file(path)
+    if "document_types" not in data:
+        raise DomainConfigError(f"Clé « document_types » absente de {path.name}")
+    raw = data["document_types"]
+    if not isinstance(raw, dict):
+        raise DomainConfigError(f"« document_types » doit être un objet dans {path.name}")
+    result: dict[str, DocumentTypeInfo] = {}
+    for name, info in raw.items():
+        if not isinstance(name, str) or not name.strip():
+            raise DomainConfigError(f"Nom de type de pièce invalide dans {path.name}")
+        if not isinstance(info, dict):
+            raise DomainConfigError(
+                f"Type de pièce « {name} » invalide dans {path.name}"
+            )
+        unknown = set(info) - {"label", "days_needed"}
+        if unknown:
+            raise DomainConfigError(
+                f"Clé(s) inconnue(s) pour « {name} » dans {path.name} : "
+                f"{', '.join(sorted(str(k) for k in unknown))}"
+            )
+        label = info.get("label")
+        if not isinstance(label, str) or not label.strip():
+            raise DomainConfigError(
+                f"Libellé français manquant pour « {name} » dans {path.name}"
+            )
+        days = info.get("days_needed")
+        if days is not None:
+            if isinstance(days, bool) or not isinstance(days, int) or days < 0:
+                raise DomainConfigError(
+                    f"« days_needed » invalide pour « {name} » dans {path.name}"
+                )
+        result[name.strip()] = DocumentTypeInfo(label=label.strip(), days_needed=days)
+    return result
+
+
+def _load_keywords(path: Path) -> tuple[str, ...]:
+    data = _load_yaml_file(path)
+    if "keywords" not in data:
+        raise DomainConfigError(f"Clé « keywords » absente de {path.name}")
+    raw = data["keywords"]
+    if raw is None:
+        raw = []
+    if not isinstance(raw, list):
+        raise DomainConfigError(f"« keywords » doit être une liste dans {path.name}")
+    result: list[str] = []
+    seen: set[str] = set()
+    for item in raw:
+        if not isinstance(item, str) or not item.strip():
+            raise DomainConfigError(f"Mot-clé invalide dans {path.name}")
+        cleaned = item.strip()
+        if cleaned not in seen:
+            seen.add(cleaned)
+            result.append(cleaned)
+    return tuple(result)
+
+
+def _load_qualification_order(path: Path) -> dict[str, tuple[str, ...]]:
+    data = _load_yaml_file(path)
+    if "qualification_order" not in data:
+        raise DomainConfigError(
+            f"Clé « qualification_order » absente de {path.name}"
+        )
+    raw = data["qualification_order"]
+    if not isinstance(raw, dict):
+        raise DomainConfigError(
+            f"« qualification_order » doit être un objet dans {path.name}"
+        )
+    result: dict[str, tuple[str, ...]] = {}
+    for secteur, classes in raw.items():
+        if not isinstance(secteur, str) or not secteur.strip():
+            raise DomainConfigError(f"Secteur invalide dans {path.name}")
+        if not isinstance(classes, list) or not classes:
+            raise DomainConfigError(
+                f"Liste de classes vide ou invalide pour « {secteur} » dans {path.name}"
+            )
+        cleaned: list[str] = []
+        seen: set[str] = set()
+        for classe in classes:
+            if not isinstance(classe, str) or not classe.strip():
+                raise DomainConfigError(
+                    f"Classe invalide pour « {secteur} » dans {path.name}"
+                )
+            value = classe.strip()
+            key = value.casefold()
+            if key in seen:
+                raise DomainConfigError(
+                    f"Classe en double « {value} » pour « {secteur} » dans {path.name}"
+                )
+            seen.add(key)
+            cleaned.append(value)
+        result[secteur.strip()] = tuple(cleaned)
+    return result
+
+
+def load_domain_config(config_dir: str | Path | None = None) -> DomainData:
+    """Load and validate ``config/*.yaml`` (document types, keywords, qualifications).
+
+    Default directory is the repository's ``config/`` folder. Malformed or
+    missing files raise :class:`DomainConfigError`; valid empty files yield an
+    empty :class:`DomainData` (never guessed data).
+    """
+    directory = (
+        Path(config_dir)
+        if config_dir is not None
+        else Path(__file__).parent.parent / "config"
+    )
+    return DomainData(
+        document_types=_load_document_types(directory / "document_types.yaml"),
+        eliminatory_keywords=_load_keywords(directory / "eliminatory_keywords.yaml"),
+        qualification_order=_load_qualification_order(
+            directory / "qualifications.yaml"
+        ),
+    )

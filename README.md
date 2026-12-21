@@ -39,6 +39,11 @@ cp .env.example .env   # then set LLM_API_KEY (never commit .env)
 All thresholds and limits live in `app/config.py`, overridden by environment variables or
 `.env`. See `.env.example` for the full list. No secrets belong in git.
 
+Domain data lives in `config/*.yaml` (`document_types.yaml`, `eliminatory_keywords.yaml`,
+`qualifications.yaml`) and is loaded/validated by `load_domain_config()`. The committed
+files are intentionally empty until the team fills the verified §18 data; empty data
+produces `À vérifier`, never guesses.
+
 ## Tests
 
 ```sh
@@ -55,6 +60,7 @@ app/llm/         HTTP client, disk cache, output schema, error types
 app/verification/ deterministic excerpt/date/number/param verification, omission guard
 app/rules/       pure deterministic rules R1–R7 (documents, caution, references, qualification, deadline)
 prompts/         versioned extraction prompt (v1)
+config/          YAML domain data (empty until §18 OPEN data is verified)
 tests/           unit, security, integration and fixture tests
 .kiro/           steering file and module specs
 ```

@@ -1,0 +1,8 @@
+# Types de pièces administratives et délais d'obtention (steering §4, §18 OPEN).
+# Ne renseigner que des données vérifiées par l'équipe.
+# Forme attendue :
+# document_types:
+#   attestation_fiscale:
+#     label: "Attestation fiscale"
+#     days_needed: 5
+document_types: {}
