@@ -1,1 +1,6 @@
 Notebook/
+.env
+.cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/

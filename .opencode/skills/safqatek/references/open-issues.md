@@ -1,0 +1,25 @@
+# Safqatek — verified open issues
+
+Last verified: 2026-12-21 after F01 (`docs/reports/F01-orchestrator-failure-cache.md`).
+
+## Fixed in F01
+
+- ~~Failed extraction windows silently dropped~~ — `run_extraction` now branches on the
+  returned `FailedWindow` and records every failure; `extract()` accounts for them.
+- ~~Invalid LLM output cached before validation~~ — cache is written only after Pydantic
+  validation, under the main key only; stale cache entries trigger a fresh call.
+- ~~Retry timeouts mislabelled as transport errors~~ — now reported as `llm_timeout`.
+- ~~No orchestrator tests~~ — `tests/unit/test_orchestrator.py` covers success, cache hit,
+  timeout, transport error, retry success/failure, stale cache and mixed windows.
+
+## Remaining
+
+- No verification/rules/DB/API/UI/export modules yet (see pipeline table in SKILL.md).
+- No Docker Compose, no `config/*.yaml`, no `scripts/seed.py` (needs team decisions on
+  document types, qualification classes, eliminatory keywords — §18 OPEN).
+- `tesseract` is not installed in this environment; OCR tests cannot run until
+  `tesseract-ocr-fra` (+ `-ara`) is installed.
+- `prompts/_version.txt` doubles as schema version; a Pydantic schema change without a
+  version bump will invalidate cached entries (handled by the stale-cache refresh). The
+  prompt template itself is hashed in full, so prompt edits do change the key.
+- Integration tests requiring a real LLM still need a configured `LLM_API_KEY`.

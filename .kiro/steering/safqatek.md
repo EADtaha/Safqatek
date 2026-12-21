@@ -128,7 +128,7 @@ Accept one ZIP, PDF or DOCX. Each file in a dossier becomes a `SourceFile` (id, 
 - ZIP: never `extractall`. Read entry by entry into generated filenames. Reject absolute paths, `..`, symlinks and encrypted entries.
 - Limits from config: `MAX_ZIP_ENTRIES` 50, `MAX_UNZIPPED_MB` 200 (counted while reading, not from headers). Nested ZIPs are not opened.
 - Check real content, not the extension. A DOCX is itself a ZIP, so the size limits apply to it too.
-- DOCX → PDF with LibreOffice headless: macros never run, a timeout, an isolated temporary profile, no network. Then the PDF pipeline applies.
+- DOCX → PDF with LibreOffice headless: macros never run, a timeout, an isolated temporary profile. Then the PDF pipeline applies.
 - Any other type (`.doc`, `.xlsx`, `.rar`, images) or a failed conversion is listed to the user as not analysed. Never skipped silently.
 - Every page, requirement and excerpt carries `file_id` + page. The UI shows the file name. For DOCX, say that page numbers refer to the converted PDF and may differ from Word.
 - Windows never span two files. The page limit applies per dossier.

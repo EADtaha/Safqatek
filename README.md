@@ -1,0 +1,56 @@
+# Safqatek
+
+Moroccan public-tender copilot — Forward AI Challenge × EF Hult Prize EMSI Casablanca,
+Operator Track (48h hackathon MVP).
+
+Safqatek reads a tender dossier (ZIP of PDF/DOCX files), extracts structured requirements
+with page-level provenance, and is designed to compare them against an SME profile to
+produce a compliance matrix, gap report and technical-memo outline.
+
+## Project sources of truth
+
+- `.kiro/steering/safqatek.md` — project bible (invariants, architecture, rules). Wins over the spec.
+- `.kiro/specs/` — per-module requirements, design and tasks.
+- `Notebook/Safqatek - Cahier des charges techniques v1.1.pdf` — original technical spec.
+
+## Status
+
+| Stage | Status |
+|---|---|
+| Ingestion (`app/ingestion/`) — magic bytes, safe ZIP, DOCX→PDF, PyMuPDF text | done |
+| Extraction (`app/extraction/`) — windowing, LLM orchestration, merge/dedup | done |
+| LLM layer (`app/llm/`) — OpenAI-compatible client, disk cache, Pydantic schema | done |
+| Verification, rules R1–R7, DB, FastAPI/HTMX UI, review, outline, PDF export | not started |
+
+## Setup
+
+Requires Python 3.12+ (developed on 3.15), LibreOffice headless for DOCX conversion,
+and Tesseract with `fra`/`ara` language data for OCR (not yet installed in this environment).
+
+```sh
+python -m pip install -r requirements.txt
+cp .env.example .env   # then set LLM_API_KEY (never commit .env)
+```
+
+## Configuration
+
+All thresholds and limits live in `app/config.py`, overridden by environment variables or
+`.env`. See `.env.example` for the full list. No secrets belong in git.
+
+## Tests
+
+```sh
+python -m pytest -q                    # full suite
+python -m pytest -m integration -q     # needs LibreOffice / real LLM
+```
+
+## Layout
+
+```
+app/ingestion/   ZIP/PDF/DOCX intake, zero-trust validation, native text extraction
+app/extraction/  windowing, LLM orchestration, deduplication, tender-field merge
+app/llm/         HTTP client, disk cache, output schema, error types
+prompts/         versioned extraction prompt (v1)
+tests/           unit, security, integration and fixture tests
+.kiro/           steering file and module specs
+```

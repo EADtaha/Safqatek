@@ -1,0 +1,234 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Create package skeleton — `app/ingestion/` structure, data models, and error types": [
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797470358176
+      },
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797470361665
+      },
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797470461184
+      }
+    ],
+    "2.1 Write `detect_format(data: bytes, config: Config) -> Literal[\"pdf\", \"docx\", \"zip\"] | None`": [
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797470358352
+      },
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797470463470
+      },
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797471072045
+      }
+    ],
+    "3.1 Write `expand_zip(data: bytes, config: Config) -> tuple[list[tuple[Path, str, bytes]], list[UnsupportedFile]]`": [
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797470358469
+      },
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797471074362
+      },
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797471293200
+      }
+    ],
+    "3.2 Write ZIP security tests in `tests/unit/test_zip_expander_security.py`": [
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797470358599
+      },
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797471295609
+      },
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797471385046
+      }
+    ],
+    "4.1 Write `convert_docx_to_pdf(docx_path: Path, output_dir: Path, config: Config) -> Path`": [
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797470358665
+      },
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797471297664
+      },
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797471387222
+      }
+    ],
+    "4.2 Write DOCX security tests in `tests/unit/test_docx_converter_security.py`": [
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797470358727
+      },
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797471389179
+      },
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797471778355
+      }
+    ],
+    "5.1 Write `extract_pages(pdf_path: Path, file_id: str, config: Config, page_budget: int) -> tuple[list[Page], SourceFile]`": [
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797470358784
+      },
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797471391365
+      },
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797471780653
+      }
+    ],
+    "6.1 Write `intake(data: bytes, filename: str, config: Config) -> IntakeResult`": [
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797470358847
+      },
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797471782647
+      },
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797471965378
+      }
+    ],
+    "7.1 Write end-to-end `intake()` integration tests in `tests/integration/test_intake_integration.py`": [
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797470358901
+      },
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797471967568
+      },
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797472514266
+      }
+    ],
+    "7.2 Write remaining security tests in `tests/unit/test_intake_security.py`": [
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797470358962
+      },
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797471969605
+      },
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797472516319
+      }
+    ],
+    "8. Final checkpoint — Run all tests, verify core correctness": [
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797470359014
+      },
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797472518878
+      },
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797472544692
+      }
+    ],
+    "2. Implement `detect.py` — magic-byte format detection": [
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797471072110
+      }
+    ],
+    "3. Implement `zip_expander.py` — safe entry-by-entry ZIP expansion": [
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797471385106
+      }
+    ],
+    "4. Implement `docx_converter.py` — LibreOffice headless DOCX → PDF": [
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797471778425
+      }
+    ],
+    "5. Implement `pdf_processor.py` — PyMuPDF native text extraction": [
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797471780712
+      }
+    ],
+    "6. Implement `__init__.py` — `intake()` public entry point and dispatcher": [
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797471965522
+      }
+    ],
+    "7. Write integration and remaining security tests": [
+      {
+        "executionId": "db5e638e-603b-40a1-a69c-240f173dee61",
+        "chatSessionId": "sess_0f7e7f50-4523-4877-a1ad-9c82dd5df862",
+        "timestamp": 1797472516383
+      }
+    ]
+  }
+}
