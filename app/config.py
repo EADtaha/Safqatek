@@ -107,6 +107,13 @@ class Config:
     TIMEZONE: str = "Africa/Casablanca"
     """IANA timezone name for deadline calculations."""
 
+    # ── Persistence ───────────────────────────────────────────────────────────
+    DATABASE_URL: str = "sqlite:///./data/safqatek.db"
+    """SQLAlchemy database URL (SQLite by default)."""
+
+    UPLOAD_DIR: str = "data/uploads"
+    """Directory for stored uploads/page sources, outside static/."""
+
     # ── Factory ───────────────────────────────────────────────────────────────
 
     @classmethod
@@ -145,6 +152,8 @@ class Config:
             OCR_DPI=_int("OCR_DPI", 300),
             OCR_LANGS=_str("OCR_LANGS", "fra"),
             TIMEZONE=_str("TIMEZONE", "Africa/Casablanca"),
+            DATABASE_URL=_str("DATABASE_URL", "sqlite:///./data/safqatek.db"),
+            UPLOAD_DIR=_str("UPLOAD_DIR", "data/uploads"),
         )
 
 

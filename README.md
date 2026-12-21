@@ -24,7 +24,8 @@ produce a compliance matrix, gap report and technical-memo outline.
 | Rules (`app/rules/`) — deterministic R1–R7 with `À vérifier` guard | done |
 | Analysis coordinator (`app/analysis.py`) — verification → rules → omission | done |
 | Human review (`app/review.py`) — confirm/reject/correct + append-only correction log | done (pure; persistence pending) |
-| DB, FastAPI/HTMX UI, review, outline, PDF export | not started |
+| DB (`app/db/`) — SQLAlchemy models, money centimes, typed JSON | done |
+| FastAPI API + HTMX UI, outline, PDF export | not started |
 
 ## Setup
 

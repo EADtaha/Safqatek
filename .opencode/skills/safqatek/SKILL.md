@@ -37,7 +37,7 @@ If a request conflicts with the steering file, stop and ask. Do not guess.
 | Verification (exact numbers/dates, fuzzy excerpt match, OCR flags, omission guard) | `app/verification/` | done, unit-tested (F02, F04) |
 | Deterministic rules R1–R7 | `app/rules/` | done, unit-tested (F03) |
 | Pure analysis coordinator (verification → rules → omission) | `app/analysis.py` | done, unit-tested (F06) |
-| DB / SQLAlchemy models | `app/db/` | **not started** (§6) |
+| DB / SQLAlchemy models | `app/db/` | done (F08), SQLite/typed JSON/money centimes |
 | FastAPI routes + HTMX/Jinja2/PicoCSS UI (French) | `app/api/`, `app/ui/` | **not started** (§12) |
 | Human review + correction log | `app/review.py` | pure logic done (F07); persistence in DB pending |
 | Memo outline + PDF export (WeasyPrint) | `app/outline/`, `app/export/` | **not started** (§13) |

@@ -1,6 +1,6 @@
 # Safqatek — verified open issues
 
-Last verified: 2026-12-21 after F07 (`docs/reports/F07-human-review-corrections.md`).
+Last verified: 2026-12-21 after F08 (`docs/reports/F08-db-models.md`).
 
 ## Fixed in F01
 
@@ -14,8 +14,8 @@ Last verified: 2026-12-21 after F07 (`docs/reports/F07-human-review-corrections.
 
 ## Remaining
 
-- Verification (F02, F04), rules R1–R7 (F03), the pure analysis coordinator `analyze_dossier` (F06) and pure human review + correction log (F07) are done; DB/API/UI/export modules still to build (see SKILL.md).
-- F07 corrections live in memory only until the DB persists them; review UI/CSRF not built.
+- Verification (F02, F04), rules R1–R7 (F03), analysis coordinator (F06), pure review (F07) and DB models (F08) are done; API/UI/export modules still to build (see SKILL.md).
+- F07 corrections persisted via DB models, but no API endpoint/review UI yet; no migrations tool yet.
 - `config/*.yaml` loader done (F05) with valid empty files; verified domain data (doc types, days needed, qualification order, eliminatory keywords) is still OPEN (§18).
 - Tender scalar fields (reference, maître d'ouvrage, objet) are not verified yet; R4 takes `tender_reference` explicitly rather than from the unverified extraction.
 - OCR/image page ingestion is not implemented yet, though verification handles those states.
