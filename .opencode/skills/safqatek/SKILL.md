@@ -34,8 +34,9 @@ If a request conflicts with the steering file, stop and ask. Do not guess.
 | Ingestion (ZIP/PDF/DOCX, magic bytes, safe expand, native text) | `app/ingestion/` | done, security-tested |
 | Windowing + LLM extraction + dedup/merge | `app/extraction/` | done, unit-tested (F01) |
 | LLM client + disk cache + Pydantic schema | `app/llm/` | done |
-| Verification (exact numbers/dates, fuzzy excerpt match, OCR flags, omission guard) | `app/verification/` | done, unit-tested (F02) |
+| Verification (exact numbers/dates, fuzzy excerpt match, OCR flags, omission guard) | `app/verification/` | done, unit-tested (F02, F04) |
 | Deterministic rules R1–R7 | `app/rules/` | done, unit-tested (F03) |
+| Pure analysis coordinator (verification → rules → omission) | `app/analysis.py` | done, unit-tested (F06) |
 | DB / SQLAlchemy models | `app/db/` | **not started** (§6) |
 | FastAPI routes + HTMX/Jinja2/PicoCSS UI (French) | `app/api/`, `app/ui/` | **not started** (§12) |
 | Human review + correction log | — | **not started** (§11) |

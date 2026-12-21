@@ -1,6 +1,6 @@
 # Safqatek — verified open issues
 
-Last verified: 2026-12-21 after F01 (`docs/reports/F01-orchestrator-failure-cache.md`).
+Last verified: 2026-12-21 after F06 (`docs/reports/F06-analysis-pipeline.md`).
 
 ## Fixed in F01
 
@@ -14,13 +14,12 @@ Last verified: 2026-12-21 after F01 (`docs/reports/F01-orchestrator-failure-cach
 
 ## Remaining
 
-- Verification (F02, F04) and rules R1–R7 (F03) done; DB/API/UI/export modules still to build (see SKILL.md).
+- Verification (F02, F04) and rules R1–R7 (F03) done; the pure analysis coordinator `analyze_dossier` (F06) wires them together; DB/API/UI/export modules still to build (see SKILL.md).
 - `config/*.yaml` loader done (F05) with valid empty files; verified domain data (doc types, days needed, qualification order, eliminatory keywords) is still OPEN (§18).
-- Tender scalar fields (reference, maître d'ouvrage, objet) are not verified yet.
-- Omission guard takes keywords as an argument; the config YAML keyword list is still OPEN.
+- Tender scalar fields (reference, maître d'ouvrage, objet) are not verified yet; R4 takes `tender_reference` explicitly rather than from the unverified extraction.
 - OCR/image page ingestion is not implemented yet, though verification handles those states.
-- No Docker Compose, no `config/*.yaml`, no `scripts/seed.py` (needs team decisions on
-  document types, qualification classes, eliminatory keywords — §18 OPEN).
+- No Docker Compose and no `scripts/seed.py` (needs team decisions on document types,
+  qualification classes, eliminatory keywords — §18 OPEN).
 - `tesseract` is not installed in this environment; OCR tests cannot run until
   `tesseract-ocr-fra` (+ `-ara`) is installed.
 - `prompts/_version.txt` doubles as schema version; a Pydantic schema change without a

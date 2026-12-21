@@ -22,6 +22,7 @@ produce a compliance matrix, gap report and technical-memo outline.
 | LLM layer (`app/llm/`) — OpenAI-compatible client, disk cache, Pydantic schema | done |
 | Verification (`app/verification/`) — excerpts, params, tender fields, omission guard | done |
 | Rules (`app/rules/`) — deterministic R1–R7 with `À vérifier` guard | done |
+| Analysis coordinator (`app/analysis.py`) — verification → rules → omission | done |
 | DB, FastAPI/HTMX UI, review, outline, PDF export | not started |
 
 ## Setup
