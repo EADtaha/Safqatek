@@ -39,7 +39,7 @@ If a request conflicts with the steering file, stop and ask. Do not guess.
 | Pure analysis coordinator (verification → rules → omission) | `app/analysis.py` | done, unit-tested (F06) |
 | DB / SQLAlchemy models | `app/db/` | **not started** (§6) |
 | FastAPI routes + HTMX/Jinja2/PicoCSS UI (French) | `app/api/`, `app/ui/` | **not started** (§12) |
-| Human review + correction log | — | **not started** (§11) |
+| Human review + correction log | `app/review.py` | pure logic done (F07); persistence in DB pending |
 | Memo outline + PDF export (WeasyPrint) | `app/outline/`, `app/export/` | **not started** (§13) |
 | Config YAML loader + empty `config/*.yaml` | `app/config.py`, `config/` | done (F05); domain data OPEN |
 | Docker, seed, `docs/reports/` | `scripts/`, `docs/` | reports done; Docker/seed **not started** |

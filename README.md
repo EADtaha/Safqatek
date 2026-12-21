@@ -23,6 +23,7 @@ produce a compliance matrix, gap report and technical-memo outline.
 | Verification (`app/verification/`) — excerpts, params, tender fields, omission guard | done |
 | Rules (`app/rules/`) — deterministic R1–R7 with `À vérifier` guard | done |
 | Analysis coordinator (`app/analysis.py`) — verification → rules → omission | done |
+| Human review (`app/review.py`) — confirm/reject/correct + append-only correction log | done (pure; persistence pending) |
 | DB, FastAPI/HTMX UI, review, outline, PDF export | not started |
 
 ## Setup

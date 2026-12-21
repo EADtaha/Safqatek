@@ -6,3 +6,4 @@
 - [[F04-tender-field-verification]] — date limite / caution provisoire verification (done, 2026-12-21)
 - [[F05-domain-config-loader]] — YAML domain configuration loader + empty config files (done, 2026-12-21)
 - [[F06-analysis-pipeline]] — end-to-end pure analysis coordinator (done, 2026-12-21)
+- [[F07-human-review-corrections]] — human review and append-only correction log (done, 2026-12-21)
