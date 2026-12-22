@@ -159,6 +159,8 @@ def intake(
                     # uses the UUID stem as a placeholder).
                     sf.original_name = orig_name
                     sf.type = "docx"
+                    if sf.status in ("ok", "partial"):
+                        sf.pdf_path = pdf_path
                     pages.extend(inner_pages)
                     source_files.append(sf)
                     page_budget -= len(inner_pages)
@@ -184,6 +186,8 @@ def intake(
                     page_budget=page_budget,
                 )
                 sf.original_name = orig_name
+                if sf.status in ("ok", "partial"):
+                    sf.pdf_path = entry_path
                 pages.extend(inner_pages)
                 source_files.append(sf)
                 page_budget -= len(inner_pages)

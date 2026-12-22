@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Safqatek — Accueil{% endblock %}
+{% block content %}
+<h1>Safqatek</h1>
+<p>Analyse de dossiers d'appel d'offres publics marocains : extraction sourcée, vérification par code et validation humaine.</p>
+<div class="notice">
+  <p><strong>Rappel :</strong> l'outil extrait et vérifie, l'humain valide. Aucun statut « Conforme » n'est décidé par le LLM. Les résultats non revus restent « Non revu ».</p>
+</div>
+
+<section>
+  <h2>Profils d'entreprise</h2>
+  {% if profiles %}
+  <table>
+    <thead><tr><th>Raison sociale</th><th>Forme juridique</th><th>Effectif</th><th>Type</th><th></th></tr></thead>
+    <tbody>
+      {% for profile in profiles %}
+      <tr>
+        <td>{{ profile.raison_sociale }}</td>
+        <td>{{ profile.forme_juridique or "—" }}</td>
+        <td>{{ profile.effectif if profile.effectif is not none else "—" }}</td>
+        <td>{% if profile.profil_test %}Profil de test{% else %}Profil réel{% endif %}</td>
+        <td><a href="/ui/profiles/{{ profile.id }}">Voir</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>Aucun profil enregistré. <a href="/ui/profiles/new">Créer un profil</a>.</p>
+  {% endif %}
+</section>
+
+<section>
+  <h2>Dossiers</h2>
+  {% if tenders %}
+  <table>
+    <thead><tr><th>Dossier</th><th>Créé le</th><th>État</th><th></th></tr></thead>
+    <tbody>
+      {% for tender in tenders %}
+      <tr>
+        <td>Dossier {{ tender.short_id }}</td>
+        <td>{{ tender.created_at | datetime_fr }}</td>
+        <td>{{ tender.state.icon }} {{ tender.state.label }}</td>
+        <td><a href="/ui/tenders/{{ tender.id }}">Ouvrir</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>Aucun dossier. <a href="/ui/tenders/new">Téléverser un dossier</a>.</p>
+  {% endif %}
+</section>
+{% endblock %}

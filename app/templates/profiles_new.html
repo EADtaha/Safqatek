@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Safqatek — Nouveau profil{% endblock %}
+{% block content %}
+<h1>Nouveau profil d'entreprise</h1>
+<p>Les informations du profil ne sont jamais envoyées au LLM. Les montants sont stockés en centimes (Decimal), jamais en flottant.</p>
+<form method="post" action="/ui/profiles">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label>Raison sociale *<input type="text" name="raison_sociale" maxlength="500" required></label>
+  <div class="grid">
+    <label>ICE<input type="text" name="ice" maxlength="50"></label>
+    <label>Forme juridique<input type="text" name="forme_juridique" maxlength="100" placeholder="SARL, SA…"></label>
+    <label>Effectif<input type="number" name="effectif" min="0" max="1000000"></label>
+  </div>
+  <label><input type="checkbox" name="profil_test" value="on"> Profil de test (données de démonstration)</label>
+
+  <label>Documents (un par ligne : <code>type | date d'expiration AAAA-MM-JJ | fichier</code>)
+    <textarea name="documents" rows="3" placeholder="attestation_fiscale | 2026-12-31"></textarea>
+  </label>
+  <label>Références (une par ligne : <code>objet | montant | année | client</code>)
+    <textarea name="references" rows="3" placeholder="Route nationale | 1500000 | 2024 | Ministère X"></textarea>
+  </label>
+  <label>Qualifications (une par ligne : <code>secteur | classe</code>)
+    <textarea name="qualifications" rows="2" placeholder="BTP | B2"></textarea>
+  </label>
+  <label>Garanties (une par ligne : <code>référence appel d'offres | montant | forme</code>)
+    <textarea name="guarantees" rows="2" placeholder="05/2026 | 50000 | caution bancaire"></textarea>
+  </label>
+  <button type="submit">Enregistrer le profil</button>
+</form>
+{% endblock %}

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Safqatek — Rapport de conformité</title>
+<style>
+  @page { size: A4; margin: 18mm 14mm; }
+  body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 9.5pt; color: #1b1b1b; line-height: 1.35; }
+  h1 { font-size: 18pt; margin: 0 0 4px 0; }
+  h2 { font-size: 13pt; margin: 18px 0 6px 0; border-bottom: 1px solid #999; padding-bottom: 2px; }
+  h3 { font-size: 10.5pt; margin: 10px 0 3px 0; }
+  p { margin: 4px 0; }
+  .meta { color: #444; font-size: 8.5pt; }
+  .notice { border: 1px solid #555; background: #f3f3f3; padding: 6px 8px; margin: 8px 0; }
+  .partial { border: 2px solid #8a1c1c; background: #fdecec; padding: 6px 8px; margin: 8px 0; font-weight: bold; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 10px 0; }
+  th, td { border: 1px solid #888; padding: 3px 4px; vertical-align: top; text-align: left; }
+  th { background: #e8e8e8; font-size: 8.5pt; }
+  td { font-size: 8.5pt; }
+  .small { font-size: 8pt; color: #333; }
+  .badge { display: inline-block; border: 1px solid #444; padding: 0 3px; font-size: 8pt; white-space: nowrap; }
+  .unreviewed { font-weight: bold; }
+  .page-image { max-width: 100%; max-height: 230mm; border: 1px solid #999; }
+  .source { page-break-inside: avoid; margin-bottom: 10px; }
+  .excerpt { font-style: italic; }
+  .correction { font-size: 8pt; margin-top: 2px; }
+  ul { margin: 3px 0 3px 16px; padding: 0; }
+</style>
+</head>
+<body>
+<h1>Rapport de conformité Safqatek</h1>
+<p class="meta">
+  Dossier {{ tender_code }} — Profil : {{ profile_name }}{% if profile_test %} (profil de test){% endif %}<br>
+  Généré le {{ generated_at }}
+</p>
+
+<div class="notice">{{ notice }}</div>
+{% if partial %}
+<div class="partial">Analyse partielle — certaines pages, fichiers ou fenêtres n'ont pas pu être analysés. Voir la section « Limites de l'analyse ».</div>
+{% endif %}
+
+<h2>Champs du dossier vérifiés</h2>
+<table>
+  <tr><th>Champ</th><th>Valeur</th><th>Extrait brut</th><th>État</th></tr>
+  <tr>
+    <td>Date limite</td>
+    <td>{{ tender.date_limite }}</td>
+    <td>{{ tender.date_limite_brut }}</td>
+    <td>{{ tender.date_limite_state }}</td>
+  </tr>
+  <tr>
+    <td>Caution provisoire</td>
+    <td>{{ tender.caution_montant }} — {{ tender.caution_forme }}</td>
+    <td>{{ tender.caution_brut }}</td>
+    <td>{{ tender.caution_state }}</td>
+  </tr>
+</table>
+
+{% if alerte_globale.triggered %}
+<h2>Alerte globale (R1)</h2>
+<p>{{ alerte_globale.message }}</p>
+{% endif %}
+
+<h2>Matrice de conformité</h2>
+{% if entries %}
+<table>
+  <tr>
+    <th>Exigence</th><th>Source</th><th>Statut</th><th>Gravité</th>
+    <th>Justification</th><th>Revue humaine</th>
+  </tr>
+  {% for entry in entries %}
+  <tr>
+    <td>
+      <strong>{{ entry.categorie }}</strong>{% if entry.eliminatoire %} — éliminatoire{% endif %}<br>
+      {{ entry.texte }}
+      {% if entry.verification_state != 'verified' %}
+      <div class="small">Vérification : {{ entry.verification_state }}</div>
+      {% endif %}
+    </td>
+    <td>
+      {% if entry.source.file_id %}
+        {{ files.get(entry.source.file_id, {}).get('name', entry.source.file_id) }}, page {{ entry.source.page }}
+      {% else %}—{% endif %}
+      {% if entry.source.extrait %}<div class="excerpt small">« {{ entry.source.extrait }} »</div>{% endif %}
+    </td>
+    <td>{{ entry.check.statut_icon }} {{ entry.check.statut }}<br><span class="small">Règle {{ entry.check.rule_id }}</span></td>
+    <td>{{ entry.check.gravite }}</td>
+    <td>
+      {{ entry.check.justification }}
+      {% if entry.check.warnings %}<div class="small">Avertissements : {{ entry.check.warnings|join(' ; ') }}</div>{% endif %}
+      {% for corr in entry.check.corrections_display %}
+      <div class="correction">Correction {{ corr.horodatage }} — {{ corr.field }} : {{ corr.ancienne_valeur }} → {{ corr.nouvelle_valeur }}</div>
+      {% endfor %}
+    </td>
+    <td class="{% if entry.check.review_state == 'unreviewed' %}unreviewed{% endif %}">{{ entry.check.review_label }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p>Aucune exigence ni contrôle enregistré pour cette vérification.</p>
+{% endif %}
+
+<h2>Écarts (triés par gravité)</h2>
+{% if gaps %}
+<table>
+  <tr><th>Exigence</th><th>Source</th><th>Statut</th><th>Gravité</th><th>Justification</th><th>Revue</th></tr>
+  {% for gap in gaps %}
+  <tr>
+    <td>{{ gap.categorie }} — {{ gap.texte }}</td>
+    <td>
+      {% if gap.source.file_id %}
+        {{ files.get(gap.source.file_id, {}).get('name', gap.source.file_id) }}, page {{ gap.source.page }}
+      {% else %}—{% endif %}
+    </td>
+    <td>{{ gap.check.statut_icon }} {{ gap.check.statut }} ({{ gap.check.rule_id }})</td>
+    <td>{{ gap.check.gravite }}</td>
+    <td>{{ gap.check.justification }}</td>
+    <td>{{ gap.check.review_label }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p>Aucun écart non conforme, manquant, expiré ou à vérifier.</p>
+{% endif %}
+
+{% if passages %}
+<h2>Passages à contrôler (garde d'omission)</h2>
+<ul>
+  {% for passage in passages %}
+  <li>{{ passage.keyword }} — {{ files.get(passage.file_id, {}).get('name', passage.file_id) }}, page {{ passage.page }}</li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+{% if limitations %}
+<h2>Limites de l'analyse</h2>
+<ul>
+  {% for item in limitations %}<li>{{ item }}</li>{% endfor %}
+</ul>
+{% endif %}
+
+<h2>Plan de mémoire</h2>
+{% if outline_sections %}
+<p class="small">Généré le {{ outline_generated_at }}. {{ outline_notice }}</p>
+{% for section in outline_sections %}
+<h3>{{ section.titre }}</h3>
+{% if section.points %}
+<ul>
+  {% for point in section.points %}<li>{{ point }}</li>{% endfor %}
+</ul>
+{% endif %}
+{% endfor %}
+{% else %}
+<p>Plan non généré : aucun plan de mémoire n'a été produit pour ce dossier.</p>
+{% endif %}
+
+<h2>Pages sources citées</h2>
+{% if source_pages %}
+  {% for page in source_pages %}
+  <div class="source">
+    <p class="small"><strong>{{ page.file_name }}</strong> — page {{ page.page }}</p>
+    {% if page.error %}
+      <p>Image source indisponible : {{ page.error }}</p>
+    {% else %}
+      <img class="page-image" src="{{ page.uri }}" alt="Page {{ page.page }} de {{ page.file_name }}">
+    {% endif %}
+  </div>
+  {% endfor %}
+{% else %}
+<p>Aucune page source n'a été citée.</p>
+{% endif %}
+</body>
+</html>

@@ -1,0 +1,217 @@
+<section id="matrix-section">
+  <h2>Champs du dossier vérifiés</h2>
+  {% if matrix.conflicts %}
+  <p><mark>⚠ Conflits entre fenêtres signalés sur : {{ matrix.conflicts | join(', ') }} — valeurs contradictoires, à vérifier.</mark></p>
+  {% endif %}
+  <table>
+    <thead><tr><th>Champ</th><th>Valeur vérifiée</th><th>Extrait brut</th><th>État</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Date limite</td>
+        <td>{{ matrix.date_limite }}</td>
+        <td>{{ matrix.tender_fields.date_limite_brut or "—" }}</td>
+        <td>{{ matrix.date_limite_state_label }}</td>
+        <td>
+          {% if matrix.tender_fields.date_limite_file_id and matrix.tender_fields.date_limite_page %}
+          <a href="/tenders/{{ tender.id }}/files/{{ matrix.tender_fields.date_limite_file_id }}/page/{{ matrix.tender_fields.date_limite_page }}" target="_blank" rel="noopener">Page {{ matrix.tender_fields.date_limite_page }}</a>
+          <button type="button" class="outline secondary" hx-get="/ui/tenders/{{ tender.id }}/source/{{ matrix.tender_fields.date_limite_file_id }}/{{ matrix.tender_fields.date_limite_page }}" hx-target="#source-panel" hx-swap="innerHTML">Voir la page</button>
+          {% else %}—{% endif %}
+        </td>
+      </tr>
+      <tr>
+        <td>Caution provisoire</td>
+        <td>{{ matrix.caution_montant }} — {{ matrix.tender_fields.caution_forme or "—" }}</td>
+        <td>{{ matrix.tender_fields.caution_brut or "—" }}</td>
+        <td>{{ matrix.caution_state_label }}</td>
+        <td>
+          {% if matrix.tender_fields.caution_file_id and matrix.tender_fields.caution_page %}
+          <a href="/tenders/{{ tender.id }}/files/{{ matrix.tender_fields.caution_file_id }}/page/{{ matrix.tender_fields.caution_page }}" target="_blank" rel="noopener">Page {{ matrix.tender_fields.caution_page }}</a>
+          <button type="button" class="outline secondary" hx-get="/ui/tenders/{{ tender.id }}/source/{{ matrix.tender_fields.caution_file_id }}/{{ matrix.tender_fields.caution_page }}" hx-target="#source-panel" hx-swap="innerHTML">Voir la page</button>
+          {% else %}—{% endif %}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <p><small>Les champs sans provenance de page vérifiée ne sont pas affichés. Les valeurs affichées ci-dessus sont tracées à leur page source.</small></p>
+
+  <h2>Alerte globale de délai (R1)</h2>
+  {% if matrix.alert.triggered %}
+  <article role="alert"><strong>⚠ {{ matrix.alert.message }}</strong></article>
+  {% else %}
+  <p>Aucune alerte de délai déclenchée (jours restants : {{ matrix.alert.days_left if matrix.alert.days_left is not none else "—" }}, jours nécessaires estimés : {{ matrix.alert.days_needed if matrix.alert.days_needed is not none else "—" }}).</p>
+  {% endif %}
+
+  <h2>Matrice de conformité</h2>
+  {% if matrix.partial %}
+  <article role="alert">
+    <strong>⚠ Analyse partielle</strong> — résultats incomplets : consultez les limites affichées dans l'état de l'analyse. Aucun succès complet n'est déclaré.
+  </article>
+  {% endif %}
+
+  {% if matrix.entries %}
+  <table>
+    <thead>
+      <tr><th>Exigence</th><th>Source</th><th>Contrôle</th><th>Gravité</th><th>Revue humaine</th></tr>
+    </thead>
+    <tbody>
+      {% for entry in matrix.entries %}
+      <tr>
+        <td>
+          <strong>{{ entry.categorie }}</strong>
+          {% if entry.eliminatoire %}<span class="badge">éliminatoire</span>{% endif %}
+          <p>{{ entry.texte }}</p>
+          <small>Vérification : {{ entry.verification_label }}{% if entry.confiance is not none %} — confiance : {{ "%.2f"|format(entry.confiance) }}{% endif %}</small>
+          <details>
+            <summary>Paramètres structurés</summary>
+            <pre style="white-space:pre-wrap">{{ entry.params_display }}</pre>
+          </details>
+        </td>
+        <td>
+          {% if entry.source_file_name %}
+          <strong>{{ entry.source_file_name }}</strong> — page {{ entry.source_page }}
+          <p>« {{ entry.source_excerpt or "" }} »</p>
+          <a href="/tenders/{{ tender.id }}/files/{{ entry.source_file_id }}/page/{{ entry.source_page }}" target="_blank" rel="noopener">Lien page {{ entry.source_page }}</a>
+          <button type="button" class="outline secondary" hx-get="/ui/tenders/{{ tender.id }}/source/{{ entry.source_file_id }}/{{ entry.source_page }}" hx-target="#source-panel" hx-swap="innerHTML">Voir la page</button>
+          {% else %}
+          <span>—</span>
+          {% endif %}
+        </td>
+        <td>
+          <strong>{{ entry.check.statut_icon }} {{ entry.check.statut }}</strong>
+          <br><small>Règle {{ entry.check.rule_id }}</small>
+          <p>{{ entry.check.justification }}</p>
+          {% if entry.check.warnings %}
+          <ul>
+            {% for warning in entry.check.warnings %}<li>⚠ {{ warning }}</li>{% endfor %}
+          </ul>
+          {% endif %}
+        </td>
+        <td>{{ entry.check.gravite }}</td>
+        <td>
+          <strong>{{ entry.check.review_label }}</strong>
+          {% for corr in entry.check.corrections_display %}
+          <div><small>{{ corr.horodatage }} — {{ corr.field }} : {{ corr.ancienne_valeur }} → {{ corr.nouvelle_valeur }}</small></div>
+          {% endfor %}
+          {% if entry.check.can_review %}
+          <div class="review-actions">
+            <form method="post" action="/ui/checks/{{ entry.check.id }}/review">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input type="hidden" name="action" value="confirm">
+              <button type="submit">Confirmer</button>
+            </form>
+            <form method="post" action="/ui/checks/{{ entry.check.id }}/review">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input type="hidden" name="action" value="reject">
+              <button type="submit" class="secondary">Rejeter</button>
+            </form>
+            <details>
+              <summary>Corriger</summary>
+              <form method="post" action="/ui/checks/{{ entry.check.id }}/review">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="action" value="correct">
+                <input type="hidden" name="field" value="statut">
+                <label>Statut
+                  <select name="value">
+                    {% for option in ["Conforme", "Non conforme", "Manquant", "Expiré", "À vérifier"] %}
+                    <option value="{{ option }}" {% if option == entry.check.statut %}selected{% endif %}>{{ option }}</option>
+                    {% endfor %}
+                  </select>
+                </label>
+                <button type="submit" class="outline">Corriger le statut</button>
+              </form>
+              <form method="post" action="/ui/checks/{{ entry.check.id }}/review">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="action" value="correct">
+                <input type="hidden" name="field" value="gravite">
+                <label>Gravité
+                  <select name="value">
+                    {% for option in ["éliminatoire", "majeur", "mineur"] %}
+                    <option value="{{ option }}" {% if option == entry.check.gravite %}selected{% endif %}>{{ option }}</option>
+                    {% endfor %}
+                  </select>
+                </label>
+                <button type="submit" class="outline">Corriger la gravité</button>
+              </form>
+              <form method="post" action="/ui/checks/{{ entry.check.id }}/review">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="action" value="correct">
+                <input type="hidden" name="field" value="justification">
+                <label>Justification
+                  <textarea name="value" rows="2" required>{{ entry.check.justification }}</textarea>
+                </label>
+                <button type="submit" class="outline">Corriger la justification</button>
+              </form>
+              {% if entry.requirement_id %}
+              <form method="post" action="/ui/checks/{{ entry.check.id }}/review">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="action" value="correct">
+                <label>Paramètre à corriger
+                  <select name="field">
+                    <option value="structured_params.min_count">min_count (entier)</option>
+                    <option value="structured_params.max_age_years">max_age_years (entier)</option>
+                    <option value="structured_params.min_amount_mad">min_amount_mad (montant MAD)</option>
+                    <option value="structured_params.required_doc_type">required_doc_type (texte)</option>
+                    <option value="structured_params.required_qualification">required_qualification (secteur | classe)</option>
+                    <option value="structured_params.similarity_required">similarity_required (true/false)</option>
+                  </select>
+                </label>
+                <label>Nouvelle valeur
+                  <input type="text" name="value" placeholder="ex. 2, 1500.50, BTP | B2, true">
+                </label>
+                <button type="submit" class="outline">Corriger le paramètre et rejouer la règle</button>
+              </form>
+              {% endif %}
+            </details>
+          </div>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>Aucune exigence extraite pour ce dossier.</p>
+  {% endif %}
+
+  <h2>Écarts (triés par gravité)</h2>
+  {% if matrix.gaps %}
+  <table>
+    <thead><tr><th>Exigence</th><th>Source</th><th>Statut</th><th>Gravité</th><th>Justification</th><th>Revue</th></tr></thead>
+    <tbody>
+      {% for gap in matrix.gaps %}
+      <tr>
+        <td>{{ gap.categorie }} — {{ gap.texte }}</td>
+        <td>
+          {% if gap.source_file_name %}
+          {{ gap.source_file_name }} — page {{ gap.source_page }}
+          <a href="/tenders/{{ tender.id }}/files/{{ gap.source_file_id }}/page/{{ gap.source_page }}" target="_blank" rel="noopener">Lien</a>
+          {% else %}—{% endif %}
+        </td>
+        <td>{{ gap.check.statut_icon }} {{ gap.check.statut }} ({{ gap.check.rule_id }})</td>
+        <td>{{ gap.check.gravite }}</td>
+        <td>{{ gap.check.justification }}</td>
+        <td>{{ gap.check.review_label }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>Aucun écart non conforme, manquant, expiré ou à vérifier.</p>
+  {% endif %}
+
+  <h2>Passages à contrôler (garde d'omission)</h2>
+  {% if matrix.passages %}
+  <p><small>Ces passages contiennent un mot-clé éliminatoire sans exigence extraite correspondante : à contrôler manuellement. L'extraction n'est jamais déclarée exhaustive.</small></p>
+  <ul>
+    {% for passage in matrix.passages %}
+    <li>
+      « {{ passage.keyword }} » — {{ passage.file_name }}, page {{ passage.page }}
+      <a href="/tenders/{{ tender.id }}/files/{{ passage.file_id }}/page/{{ passage.page }}" target="_blank" rel="noopener">Lien</a>
+      <button type="button" class="outline secondary" hx-get="/ui/tenders/{{ tender.id }}/source/{{ passage.file_id }}/{{ passage.page }}" hx-target="#source-panel" hx-swap="innerHTML">Voir la page</button>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>Aucun passage à contrôler signalé.</p>
+  {% endif %}
+</section>

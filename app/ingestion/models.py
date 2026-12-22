@@ -20,6 +20,7 @@ class SourceFile:
     status: Literal["ok", "failed", "partial"]
     failure_reason: str | None = None
     failed_pages: list[int] = field(default_factory=list)  # 1-based page nums
+    pdf_path: Path | None = None   # internal UUID-named PDF path; never displayed
 
 
 @dataclass

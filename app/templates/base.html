@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Safqatek{% endblock %}</title>
+  <link rel="stylesheet" href="/static/vendor/pico.min.css">
+  <script src="/static/vendor/htmx.min.js" defer></script>
+</head>
+<body>
+  <header class="container">
+    <nav>
+      <ul><li><a href="/ui/"><strong>Safqatek</strong></a></li></ul>
+      <ul>
+        <li><a href="/ui/">Accueil</a></li>
+        <li><a href="/ui/profiles/new">Nouveau profil</a></li>
+        <li><a href="/ui/tenders/new">Nouveau dossier</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

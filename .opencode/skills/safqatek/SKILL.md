@@ -27,7 +27,7 @@ If a request conflicts with the steering file, stop and ask. Do not guess.
 - **I6** Nothing is silently dropped. Failed pages and windows are shown to the user.
 - **I7** Machine output is never overwritten. Human changes are stored as corrections.
 
-## Pipeline and current status (as of 2026-12-21)
+## Pipeline and current status (as of 2026-12-21, after F12)
 
 | Stage | Module | Status |
 |---|---|---|
@@ -38,9 +38,9 @@ If a request conflicts with the steering file, stop and ask. Do not guess.
 | Deterministic rules R1–R7 | `app/rules/` | done, unit-tested (F03) |
 | Pure analysis coordinator (verification → rules → omission) | `app/analysis.py` | done, unit-tested (F06) |
 | DB / SQLAlchemy models | `app/db/` | done (F08), SQLite/typed JSON/money centimes |
-| FastAPI routes + HTMX/Jinja2/PicoCSS UI (French) | `app/api/`, `app/ui/` | **not started** (§12) |
-| Human review + correction log | `app/review.py` | pure logic done (F07); persistence in DB pending |
-| Memo outline + PDF export (WeasyPrint) | `app/outline/`, `app/export/` | **not started** (§13) |
+| FastAPI routes + HTMX/Jinja2/PicoCSS UI (French) | `app/api/`, `app/services/`, `app/ui/` | done (F09, F12), CSRF on state changes |
+| Human review + correction log | `app/review.py` + DB/API/UI | done (F07); persisted and replayed (F09, F12) |
+| Memo outline + PDF export (WeasyPrint) | `app/outline/`, `app/export/` | done (F10, F11), source pages embedded |
 | Config YAML loader + empty `config/*.yaml` | `app/config.py`, `config/` | done (F05); domain data OPEN |
 | Docker, seed, `docs/reports/` | `scripts/`, `docs/` | reports done; Docker/seed **not started** |
 
@@ -69,7 +69,7 @@ See `references/open-issues.md` for verified defects and gaps.
 ## Verify
 
 ```sh
-python -m pytest -q                     # full suite, ~15s
+python -m pytest -q                     # full suite, ~21s
 python -m pytest -m integration -q      # needs LibreOffice / real LLM
 python -m pytest tests/unit/test_zip_expander_security.py -q
 ```

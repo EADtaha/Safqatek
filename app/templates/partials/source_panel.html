@@ -1,0 +1,25 @@
+<article id="source-view">
+  <header>
+    <strong>Source : {{ file_name }} — page {{ page }}</strong>
+    <small>
+      {{ file_type | upper }} — {{ method_label }} — {{ page_status_label }}
+      {% if docx_note %} — DOCX : la page renvoie au PDF converti et peut différer de Word{% endif %}
+    </small>
+  </header>
+  {% if image_only %}
+  <p><mark>⚠ Page sans texte exploitable : toute comparaison reste « À vérifier ».</mark></p>
+  {% endif %}
+  {% if image_available %}
+  <img src="{{ image_url }}" alt="Page {{ page }} de {{ file_name }}" style="max-width:100%;border:1px solid #999">
+  {% else %}
+  <p><mark>Image source indisponible pour cette page.</mark></p>
+  {% endif %}
+  <details>
+    <summary>Texte extrait de la page</summary>
+    {% if page_text %}
+    <pre style="white-space:pre-wrap">{{ page_text }}</pre>
+    {% else %}
+    <p>Aucun texte extrait pour cette page.</p>
+    {% endif %}
+  </details>
+</article>

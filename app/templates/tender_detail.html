@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Safqatek — Dossier {{ tender.short_id }}{% endblock %}
+{% block content %}
+<h1>Dossier {{ tender.short_id }}</h1>
+
+{% include "partials/status.html" %}
+
+{% if status.active and not status.partial %}
+<p>L'analyse est en cours. Cette page se met à jour automatiquement ; vous pouvez aussi <a href="/ui/tenders/{{ tender.id }}">actualiser</a>.</p>
+{% elif status.is_failed %}
+<p>Le dossier n'a pas pu être analysé. Consultez les fichiers et limites ci-dessus, puis <a href="/ui/tenders/new">téléversez un nouveau dossier</a>.</p>
+{% else %}
+<section>
+  <h2>Vérification par rapport à un profil</h2>
+  {% if profiles %}
+  <form method="post" action="/ui/tenders/{{ tender.id }}/check">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Profil d'entreprise
+      <select name="profile_id" required>
+        <option value="">— Choisir un profil —</option>
+        {% for profile in profiles %}
+        <option value="{{ profile.id }}" {% if profile.id == selected_profile_id %}selected{% endif %}>
+          {{ profile.raison_sociale }}{% if profile.profil_test %} (profil de test){% endif %}
+        </option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit">{{ "Relancer la vérification" if has_run else "Lancer la vérification" }}</button>
+  </form>
+  {% else %}
+  <p>Aucun profil enregistré. <a href="/ui/profiles/new">Créer un profil</a> avant de lancer la vérification.</p>
+  {% endif %}
+  {% if selected_profile %}
+  <p><small>Profil sélectionné : {{ selected_profile.raison_sociale }}{% if selected_profile.profil_test %} (profil de test){% endif %}</small></p>
+  {% endif %}
+</section>
+
+{% if matrix %}
+  {% include "partials/matrix_section.html" %}
+  <p>
+    <a role="button" href="/tenders/{{ tender.id }}/export?format=pdf{% if selected_profile_id %}&profile_id={{ selected_profile_id }}{% endif %}">Exporter le PDF</a>
+  </p>
+{% elif selected_profile_id %}
+  <p>Aucune vérification enregistrée pour ce profil sur ce dossier. Cliquez sur « Lancer la vérification ».</p>
+{% else %}
+  <p>Choisissez un profil puis lancez la vérification pour afficher la matrice de conformité et les écarts.</p>
+{% endif %}
+
+<aside id="source-panel" aria-live="polite"></aside>
+
+{% include "partials/outline_section.html" %}
+
+<section>
+  <h2>Suppression</h2>
+  <form method="post" action="/ui/tenders/{{ tender.id }}/delete">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit" class="secondary" onclick="return confirm('Supprimer définitivement ce dossier, ses fichiers et ses résultats ?')">Supprimer le dossier</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

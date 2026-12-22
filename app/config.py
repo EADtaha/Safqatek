@@ -59,22 +59,18 @@ class Config:
     """Seconds before the LibreOffice headless subprocess is killed."""
 
     # ── LLM settings ─────────────────────────────────────────────────────────
-    LLM_PROVIDER: str = "https://generativelanguage.googleapis.com/v1beta/openai"
-    """Base URL for the OpenAI-compatible chat completions API (Google AI Studio)."""
+    LLM_BASE_URL: str = "https://generativelanguage.googleapis.com/v1beta/openai"
+    """Base URL for the OpenAI-compatible chat completions API."""
 
     LLM_MODEL: str = "gemini-2.0-flash-lite"
-    """Model name. gemini-2.0-flash-lite: fast, low-cost. Upgrade to gemini-2.0-flash
-    if extraction quality needs improvement."""
+    """Model name."""
 
     LLM_API_KEY: str = ""
     """API key — empty string means not configured; raises ConfigurationError at use time.
     Set via LLM_API_KEY env var or .env file. NEVER commit a real key."""
 
-    LLM_TIMEOUT_S: float = 60.0
-    """Seconds before an LLM HTTP request is aborted."""
-
-    LLM_MAX_RETRIES_TRANSPORT: int = 2
-    """Maximum retries for transient transport errors (backoff: 1s, 2s, 4s)."""
+    LLM_WINDOW_INTERVAL_S: float = 7.0
+    """Seconds to wait between consecutive window calls (rate-limit headroom)."""
 
     # ── Extraction / windowing ────────────────────────────────────────────────
     WINDOW_PAGES: int = 5
@@ -114,6 +110,12 @@ class Config:
     UPLOAD_DIR: str = "data/uploads"
     """Directory for stored uploads/page sources, outside static/."""
 
+    PAGE_IMAGE_DPI: int = 120
+    """Rendering DPI for source-page images."""
+
+    PAGE_IMAGE_MAX_PIXELS: int = 4_000_000
+    """Maximum pixel area for a rendered source-page image."""
+
     # ── Factory ───────────────────────────────────────────────────────────────
 
     @classmethod
@@ -138,11 +140,10 @@ class Config:
             MAX_UPLOAD_MB=_float("MAX_UPLOAD_MB", 30.0),
             MAX_PAGES=_int("MAX_PAGES", 200),
             LIBREOFFICE_TIMEOUT_S=_float("LIBREOFFICE_TIMEOUT_S", 120.0),
-            LLM_PROVIDER=_str("LLM_PROVIDER", "https://generativelanguage.googleapis.com/v1beta/openai"),
+            LLM_BASE_URL=_str("LLM_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai"),
             LLM_MODEL=_str("LLM_MODEL", "gemini-2.0-flash-lite"),
             LLM_API_KEY=_str("LLM_API_KEY", ""),
-            LLM_TIMEOUT_S=_float("LLM_TIMEOUT_S", 60.0),
-            LLM_MAX_RETRIES_TRANSPORT=_int("LLM_MAX_RETRIES_TRANSPORT", 2),
+            LLM_WINDOW_INTERVAL_S=_float("LLM_WINDOW_INTERVAL_S", 7.0),
             WINDOW_PAGES=_int("WINDOW_PAGES", 5),
             WINDOW_OVERLAP=_int("WINDOW_OVERLAP", 1),
             FUZZY_THRESHOLD=_int("FUZZY_THRESHOLD", 85),
@@ -154,6 +155,8 @@ class Config:
             TIMEZONE=_str("TIMEZONE", "Africa/Casablanca"),
             DATABASE_URL=_str("DATABASE_URL", "sqlite:///./data/safqatek.db"),
             UPLOAD_DIR=_str("UPLOAD_DIR", "data/uploads"),
+            PAGE_IMAGE_DPI=_int("PAGE_IMAGE_DPI", 120),
+            PAGE_IMAGE_MAX_PIXELS=_int("PAGE_IMAGE_MAX_PIXELS", 4_000_000),
         )
 
 

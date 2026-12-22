@@ -1,0 +1,69 @@
+<section id="status-panel"{% if status.active and not status.partial %} hx-get="/ui/tenders/{{ status.tender_id }}/status" hx-trigger="every 2s" hx-swap="outerHTML"{% endif %}>
+  <h2>État de l'analyse</h2>
+  <p><strong>{{ status.icon }} {{ status.label }}</strong> — {{ status.percent }} %</p>
+  <progress value="{{ status.percent }}" max="100"></progress>
+  {% if status.active and not status.partial %}
+  <p><small>Analyse en cours… cette zone se met à jour automatiquement.</small></p>
+  {% else %}
+  <p><a href="/ui/tenders/{{ status.tender_id }}">Actualiser la page</a></p>
+  {% endif %}
+  {% if status.partial %}
+  <article role="alert">
+    <strong>⚠ Analyse partielle</strong> — certaines pages, fichiers ou fenêtres n'ont pas pu être analysés. Les résultats ne couvrent pas tout le dossier.
+  </article>
+  {% endif %}
+  {% if status.is_failed %}
+  <article role="alert">
+    <strong>✖ {{ status.error_label or "Échec de l'analyse" }}</strong>
+  </article>
+  {% endif %}
+  {% if status.truncated_at_page_limit %}
+  <p><mark>⚠ Limite de pages atteinte : des pages du dossier n'ont pas été analysées.</mark></p>
+  {% endif %}
+  {% if status.image_only_pages > 0 %}
+  <p><mark>⚠ {{ status.image_only_pages }} page(s) sans texte exploitable (image seule) — comparaison impossible, statut « À vérifier ».</mark></p>
+  {% endif %}
+
+  {% if status.files %}
+  <h3>Fichiers du dossier</h3>
+  <table>
+    <thead><tr><th>Fichier</th><th>Type</th><th>Pages</th><th>Statut</th><th>Détail</th></tr></thead>
+    <tbody>
+      {% for f in status.files %}
+      <tr>
+        <td>{{ f.original_name }}</td>
+        <td>{{ f.type }}</td>
+        <td>{{ f.page_count }}</td>
+        <td>{{ f.status_label }}</td>
+        <td>
+          {% if f.failed_pages %}Pages en échec : {{ f.failed_pages | join(', ') }}{% endif %}
+          {% if f.failure_reason %} — {{ f.failure_reason }}{% endif %}
+          {% if not f.failed_pages and not f.failure_reason %}—{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  {% if status.failed_windows %}
+  <h3>Fenêtres d'extraction en échec</h3>
+  <ul>
+    {% for w in status.failed_windows %}
+    <li>
+      {%- set fname = status.files | selectattr("id", "equalto", w.file_id) | map(attribute="original_name") | first -%}
+      {% if fname %}{{ fname }} — {% endif %}Pages {{ w.page_start }}–{{ w.page_end }} : {{ w.reason_label }}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if status.unsupported_files %}
+  <h3>Fichiers non analysés</h3>
+  <ul>
+    {% for u in status.unsupported_files %}
+    <li>{{ u.original_name }} — {{ u.reason_label }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>

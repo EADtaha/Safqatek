@@ -22,11 +22,14 @@ _DOCX_MEMBER_EXACT = "word/document.xml"
 _DOCX_CONTENT_TYPES_MEMBER = "[Content_Types].xml"
 _DOCX_CONTENT_TYPES_NEEDLE = "WordprocessingML"
 
+# XLSX membership marker
+_XLSX_MEMBER_EXACT = "xl/workbook.xml"
+
 
 def detect_format(
     data: bytes,
     config: "Config",
-) -> Literal["pdf", "docx", "zip"] | None:
+) -> Literal["pdf", "docx", "xlsx", "zip"] | None:
     """Identify the format of *data* using magic bytes and archive inspection.
 
     Parameters
@@ -50,10 +53,14 @@ def detect_format(
         contains a member named exactly ``word/document.xml``, **or** a
         member named ``[Content_Types].xml`` whose content includes the
         string ``WordprocessingML``.
+    ``"xlsx"``
+        When *data* starts with the ZIP magic bytes **and** the archive
+        contains a member named exactly ``xl/workbook.xml`` (and was not
+        identified as DOCX first).
     ``"zip"``
-        When *data* starts with the ZIP magic bytes but the DOCX condition
-        above is not satisfied — including when either ZIP limit is exceeded
-        during member-list inspection.
+        When *data* starts with the ZIP magic bytes but neither the DOCX
+        nor XLSX condition is satisfied — including when either ZIP limit is
+        exceeded during member-list inspection.
     ``None``
         For any other byte sequence.
     """
@@ -61,7 +68,7 @@ def detect_format(
     if data[:4] == _PDF_MAGIC:
         return "pdf"
 
-    # ── ZIP family (plain ZIP or DOCX) ────────────────────────────────────────
+    # ── ZIP family (plain ZIP, DOCX, or XLSX) ─────────────────────────────────
     if data[:4] == _ZIP_MAGIC:
         return _inspect_zip(data, config)
 
@@ -75,14 +82,18 @@ def detect_format(
 def _inspect_zip(
     data: bytes,
     config: "Config",
-) -> Literal["docx", "zip"]:
-    """Open *data* as an in-memory ZIP and determine whether it is a DOCX.
+) -> Literal["docx", "xlsx", "zip"]:
+    """Open *data* as an in-memory ZIP and determine its Office format.
 
     Applies ``config.MAX_ZIP_ENTRIES`` and ``config.MAX_UNZIPPED_MB`` while
     iterating the member list.  If either limit is exceeded the function
-    returns ``"zip"`` immediately without attempting DOCX identification
-    (consistent with the security-first principle: we refuse to fully scan
-    an archive that exceeds our configured limits).
+    returns ``"zip"`` immediately (consistent with the security-first principle).
+
+    Detection order:
+      1. ``word/document.xml`` → ``"docx"``
+      2. ``xl/workbook.xml``   → ``"xlsx"``
+      3. ``[Content_Types].xml`` with WordprocessingML → ``"docx"``
+      4. otherwise → ``"zip"``
     """
     max_entries: int = config.MAX_ZIP_ENTRIES
     max_unzipped_bytes: float = config.MAX_UNZIPPED_MB * 1_048_576
@@ -96,6 +107,7 @@ def _inspect_zip(
         return "zip"
 
     cumulative_uncompressed: int = 0
+    has_xlsx_marker: bool = False
 
     with zf:
         members = zf.infolist()
@@ -110,17 +122,21 @@ def _inspect_zip(
             if cumulative_uncompressed > max_unzipped_bytes:
                 return "zip"
 
-            # ── DOCX marker: exact member name ────────────────────────────────
+            # ── DOCX marker: exact member name (highest priority) ─────────────
             if info.filename == _DOCX_MEMBER_EXACT:
                 return "docx"
+
+            # ── XLSX marker: exact member name ────────────────────────────────
+            if info.filename == _XLSX_MEMBER_EXACT:
+                has_xlsx_marker = True
+
+        # ── XLSX: confirmed by member name ────────────────────────────────────
+        if has_xlsx_marker:
+            return "xlsx"
 
         # ── DOCX marker: [Content_Types].xml content scan ─────────────────────
         # Only reached when neither limit was exceeded and
         # 'word/document.xml' was not found in the member list.
-        # Must be done inside the 'with' block so the ZipFile is still open.
-        # Case-insensitive search: real DOCX files write 'wordprocessingml'
-        # (lowercase) in MIME-type strings; the spec needle 'WordprocessingML'
-        # is matched case-insensitively so both forms are detected.
         for info in members:
             if info.filename == _DOCX_CONTENT_TYPES_MEMBER:
                 try:

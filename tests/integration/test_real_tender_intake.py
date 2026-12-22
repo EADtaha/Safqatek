@@ -119,20 +119,21 @@ class TestPerFilePageCounts:
 
 class TestUnsupportedFiles:
     def test_xlsx_reported_as_unsupported(self, intake_result):
-        """BDP.xlsx is a ZIP (OOXML) but not a DOCX — reported as nested_zip."""
+        """BDP.xlsx is recognised as an XLSX file — reported as unsupported_type (not nested_zip)."""
         xlsx_unsupported = [u for u in intake_result.unsupported if "BDP" in u.original_name]
         assert len(xlsx_unsupported) == 1
-        assert xlsx_unsupported[0].reason == "nested_zip"
+        assert xlsx_unsupported[0].reason == "unsupported_type"
+        assert xlsx_unsupported[0].detected_type == "xlsx"
 
-    def test_temp_lock_file_unsupported(self, intake_result):
-        """The ~$GLEMENT lock file is not a valid format."""
-        lock = [u for u in intake_result.unsupported if u.original_name.endswith(".docx") and "~$" in u.original_name]
-        assert len(lock) == 1
+    def test_temp_lock_file_silently_skipped(self, intake_result):
+        """The ~$GLEMENT lock file is a junk entry and is silently skipped (not in unsupported)."""
+        lock = [u for u in intake_result.unsupported if "~$" in u.original_name]
+        assert len(lock) == 0
 
-    def test_directory_entry_unsupported(self, intake_result):
-        """The bare directory entry '05.CPA.2026/' is flagged as unsupported."""
+    def test_directory_entry_silently_skipped(self, intake_result):
+        """The bare directory entry '05.CPA.2026/' is a junk entry and silently skipped."""
         dirs = [u for u in intake_result.unsupported if u.original_name.endswith("/")]
-        assert len(dirs) == 1
+        assert len(dirs) == 0
 
 
 # ── Page content spot-checks ───────────────────────────────────────────────────

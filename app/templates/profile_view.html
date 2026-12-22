@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Safqatek — {{ profile.raison_sociale }}{% endblock %}
+{% block content %}
+<h1>{{ profile.raison_sociale }}</h1>
+<p>
+  {% if profile.profil_test %}<span class="badge">Profil de test</span>{% else %}<span class="badge">Profil réel</span>{% endif %}
+  — Forme juridique : {{ profile.forme_juridique or "—" }} — ICE : {{ profile.ice or "—" }} — Effectif : {{ profile.effectif if profile.effectif is not none else "—" }}
+</p>
+<p><a href="/ui/tenders/new">Téléverser un dossier à analyser</a></p>
+
+<h2>Documents</h2>
+{% if profile.documents %}
+<table>
+  <thead><tr><th>Type</th><th>Expiration</th><th>Fichier</th></tr></thead>
+  <tbody>
+    {% for doc in profile.documents %}
+    <tr><td>{{ doc.type }}</td><td>{{ doc.date_expiration | date_fr }}</td><td>{{ doc.fichier or "—" }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}<p>Aucun document.</p>{% endif %}
+
+<h2>Références</h2>
+{% if profile.references %}
+<table>
+  <thead><tr><th>Objet</th><th>Client</th><th>Année</th><th>Montant</th></tr></thead>
+  <tbody>
+    {% for ref in profile.references %}
+    <tr><td>{{ ref.objet or "—" }}</td><td>{{ ref.client or "—" }}</td><td>{{ ref.annee if ref.annee is not none else "—" }}</td><td>{{ ref.montant | mad }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}<p>Aucune référence.</p>{% endif %}
+
+<h2>Qualifications</h2>
+{% if profile.qualifications %}
+<ul>{% for q in profile.qualifications %}<li>{{ q.secteur }} : {{ q.classe }}</li>{% endfor %}</ul>
+{% else %}<p>Aucune qualification.</p>{% endif %}
+
+<h2>Garanties</h2>
+{% if profile.guarantees %}
+<table>
+  <thead><tr><th>Référence</th><th>Montant</th><th>Forme</th></tr></thead>
+  <tbody>
+    {% for g in profile.guarantees %}
+    <tr><td>{{ g.tender_reference or "—" }}</td><td>{{ g.montant | mad }}</td><td>{{ g.forme or "—" }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}<p>Aucune garantie.</p>{% endif %}
+
+<p><a href="/ui/">Retour à l'accueil</a></p>
+{% endblock %}

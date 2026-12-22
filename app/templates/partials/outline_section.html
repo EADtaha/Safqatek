@@ -1,0 +1,26 @@
+<section>
+  <h2>Plan de mémoire</h2>
+  {% if outline %}
+  <p><small>{{ outline.avertissement }} — généré le {{ outline.generated_at | datetime_fr }}</small></p>
+  {% for section in outline.sections %}
+  <h3>{{ section.titre }}</h3>
+  {% if section.points %}
+  <ul>
+    {% for point in section.points %}<li>{{ point }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+  {% endfor %}
+  {% else %}
+  <p>Aucun plan de mémoire généré pour ce dossier.</p>
+  {% endif %}
+  {% if selected_profile_id %}
+  <form method="post" action="/ui/tenders/{{ tender.id }}/outline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="profile_id" value="{{ selected_profile_id }}">
+    <button type="submit">{{ "Régénérer le plan" if outline else "Générer le plan de mémoire" }}</button>
+  </form>
+  <p><small>Le LLM ne reçoit que les critères d'attribution (libellés et pondérations). Les valeurs du profil sont insérées localement ; tout emplacement inconnu devient « [À compléter] ».</small></p>
+  {% else %}
+  <p><small>Choisissez un profil et lancez une vérification pour pouvoir générer le plan.</small></p>
+  {% endif %}
+</section>

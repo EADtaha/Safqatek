@@ -86,6 +86,12 @@ def expand_zip(
 
     with zf:
         for info in zf.infolist():
+            # ── Junk entries (silently skipped before counting) ───────────────
+            # Directory entries, macOS metadata, and Office temp files are
+            # excluded from the entry count so they don't consume the budget.
+            if _is_junk_entry(info.filename):
+                continue
+
             entry_count += 1
 
             # ── Entry count limit (abort) ─────────────────────────────────────
@@ -158,6 +164,18 @@ def expand_zip(
             inner_fmt = detect_format(raw, config)
 
             # ── Nested ZIP (per-entry rejection) ──────────────────────────────
+            # xlsx is a ZIP-family format that is out of scope; treat it as
+            # unsupported (not nested_zip) with a descriptive label.
+            if inner_fmt == "xlsx":
+                unsupported.append(
+                    UnsupportedFile(
+                        original_name=name,
+                        detected_type="xlsx",
+                        reason="unsupported_type",
+                    )
+                )
+                continue
+
             if inner_fmt == "zip":
                 unsupported.append(
                     UnsupportedFile(
@@ -208,6 +226,33 @@ def _is_symlink(info: zipfile.ZipInfo) -> bool:
         unix_mode = info.external_attr >> 16
         if unix_mode and (unix_mode & 0xF000) == stat.S_IFLNK:
             return True
+    return False
+
+
+def _is_junk_entry(name: str) -> bool:
+    """Return True for directory entries and known junk files that should be
+    silently skipped: directories, macOS .DS_Store / __MACOSX/, and Office
+    temporary files (names starting with ``~$``).
+    """
+    # Directory entries end with '/' in the ZIP spec.
+    if name.endswith("/"):
+        return True
+
+    # Basename checks (use the last component of the path).
+    basename = name.rsplit("/", 1)[-1]
+
+    # Office temporary / lock files.
+    if basename.startswith("~$"):
+        return True
+
+    # macOS finder metadata.
+    if basename == ".DS_Store":
+        return True
+
+    # macOS resource-fork directory (any entry whose path starts with __MACOSX/).
+    if name.startswith("__MACOSX/"):
+        return True
+
     return False
 
 

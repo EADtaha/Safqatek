@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Safqatek — Nouveau dossier{% endblock %}
+{% block content %}
+<h1>Téléverser un dossier d'appel d'offres</h1>
+<p>Formats acceptés : ZIP, PDF, DOCX. Les fichiers non pris en charge sont listés et jamais ignorés silencieusement.</p>
+{% if profiles_count == 0 %}
+<article role="alert">Aucun profil enregistré : vous pourrez lancer la vérification après avoir <a href="/ui/profiles/new">créé un profil</a>.</article>
+{% endif %}
+<form method="post" action="/ui/tenders" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label>Fichier du dossier<input type="file" name="file" accept=".zip,.pdf,.docx" required></label>
+  <button type="submit">Téléverser et analyser</button>
+</form>
+{% endblock %}

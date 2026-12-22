@@ -72,6 +72,8 @@ class Tender(Base):
     )
     error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
     progress: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    runs: Mapped[list] = mapped_column(TypedJSON, default=list)
+    outline: Mapped[dict | None] = mapped_column(TypedJSON, nullable=True)
 
     source_files: Mapped[list["SourceFile"]] = relationship(
         back_populates="tender", cascade="all, delete-orphan"

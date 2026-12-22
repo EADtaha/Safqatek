@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import time
 from pathlib import Path
 from typing import Literal
 
@@ -55,7 +56,7 @@ def run_extraction(
     windows: list[Window],
     config,  # app.config.Config
 ) -> tuple[list[ExtractedRequirement], TenderFields, list[FailedWindow]]:
-    """Extract requirements from all *windows*.
+    """Extract requirements from all *windows*, sequentially with a fixed interval.
 
     Args:
         windows: Ordered list of windows from ``build_windows()``.
@@ -71,12 +72,23 @@ def run_extraction(
     tender_fields = TenderFields()
     failed_windows: list[FailedWindow] = []
 
-    for window in windows:
-        reqs, failure = _process_window(window, config, cache, tender_fields)
+    for idx, window in enumerate(windows):
+        # Apply inter-window interval on all windows except the first,
+        # but only when the window was not served from cache.
+        reqs, failure, served_from_cache = _process_window(window, config, cache, tender_fields)
         if failure is not None:
             failed_windows.append(failure)
         else:
             requirements.extend(reqs)
+
+        # Rate-limit: sleep between consecutive live LLM calls.
+        interval = getattr(config, "LLM_WINDOW_INTERVAL_S", 7.0)
+        if (
+            idx < len(windows) - 1   # not the last window
+            and not served_from_cache  # only after a real LLM call
+            and interval > 0
+        ):
+            time.sleep(interval)
 
     return requirements, tender_fields, failed_windows
 
@@ -88,11 +100,12 @@ def _process_window(
     config,
     cache: DiskCache,
     tender_fields: TenderFields,
-) -> tuple[list[ExtractedRequirement], FailedWindow | None]:
+) -> tuple[list[ExtractedRequirement], FailedWindow | None, bool]:
     """Process one window.
 
-    Returns ``(requirements, None)`` on success and ``([], FailedWindow)`` on
-    failure.  Only validated LLM output is written to the cache.
+    Returns ``(requirements, None, served_from_cache)`` on success and
+    ``([], FailedWindow, False)`` on failure.
+    Only validated LLM output is written to the cache.
     """
 
     cache_key = _cache_key(window, config)
@@ -100,6 +113,7 @@ def _process_window(
 
     # ── Cache lookup (only validated output is ever stored) ───────────────────
     response = None
+    served_from_cache = False
     raw_json = cache.get(cache_key)
     if raw_json is not None:
         response, _ = _validate(raw_json)
@@ -108,6 +122,8 @@ def _process_window(
                 "Window p%d–p%d: cached response failed validation, calling LLM",
                 window.page_start, window.page_end,
             )
+        else:
+            served_from_cache = True
 
     # ── Call LLM (one validation retry) ───────────────────────────────────────
     if response is None:
@@ -116,11 +132,17 @@ def _process_window(
         try:
             raw_json = call_llm(prompt, config)
         except LLMTimeoutError as exc:
-            logger.warning("Window p%d–p%d: LLM timeout", window.page_start, window.page_end)
-            return [], _failed_window(window, "llm_timeout", str(exc))
+            logger.error(
+                "Window p%d–p%d (file %s): LLM timeout — %s",
+                window.page_start, window.page_end, window.file_id, exc,
+            )
+            return [], _failed_window(window, "llm_timeout", str(exc)), False
         except LLMTransportError as exc:
-            logger.warning("Window p%d–p%d: transport error", window.page_start, window.page_end)
-            return [], _failed_window(window, "llm_transport_error", str(exc))
+            logger.error(
+                "Window p%d–p%d (file %s): transport error — %s",
+                window.page_start, window.page_end, window.file_id, exc,
+            )
+            return [], _failed_window(window, "llm_transport_error", str(exc)), False
 
         # Validate JSON with Pydantic (one retry on failure).
         response, error = _validate(raw_json)
@@ -134,19 +156,23 @@ def _process_window(
             try:
                 raw_json = call_llm(retry_prompt, config)
             except LLMTimeoutError as exc:
-                logger.warning("Window p%d–p%d: LLM timeout on retry",
-                               window.page_start, window.page_end)
-                return [], _failed_window(window, "llm_timeout", str(exc))
+                logger.error(
+                    "Window p%d–p%d (file %s): LLM timeout on retry — %s",
+                    window.page_start, window.page_end, window.file_id, exc,
+                )
+                return [], _failed_window(window, "llm_timeout", str(exc)), False
             except LLMTransportError as exc:
-                logger.warning("Window p%d–p%d: transport error on retry",
-                               window.page_start, window.page_end)
-                return [], _failed_window(window, "llm_transport_error", str(exc))
+                logger.error(
+                    "Window p%d–p%d (file %s): transport error on retry — %s",
+                    window.page_start, window.page_end, window.file_id, exc,
+                )
+                return [], _failed_window(window, "llm_transport_error", str(exc)), False
 
             response, error = _validate(raw_json)
             if response is None:
                 logger.warning("Window p%d–p%d: validation failed after retry",
                                window.page_start, window.page_end)
-                return [], _failed_window(window, "llm_validation_error", error or "unknown")
+                return [], _failed_window(window, "llm_validation_error", error or "unknown"), False
 
         # Cache only validated responses, under the main key.
         cache.put(cache_key, raw_json)
@@ -158,7 +184,7 @@ def _process_window(
 
     logger.info("Window p%d–p%d: extracted %d requirements",
                 window.page_start, window.page_end, len(reqs))
-    return reqs, None
+    return reqs, None, served_from_cache
 
 
 def _failed_window(window: Window, reason: FailureReason, detail: str) -> FailedWindow:
@@ -169,6 +195,7 @@ def _failed_window(window: Window, reason: FailureReason, detail: str) -> Failed
         reason=reason,
         detail=detail,
     )
+
 
 
 # ── Helpers ────────────────────────────────────────────────────────────────────

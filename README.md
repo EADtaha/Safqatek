@@ -23,9 +23,11 @@ produce a compliance matrix, gap report and technical-memo outline.
 | Verification (`app/verification/`) — excerpts, params, tender fields, omission guard | done |
 | Rules (`app/rules/`) — deterministic R1–R7 with `À vérifier` guard | done |
 | Analysis coordinator (`app/analysis.py`) — verification → rules → omission | done |
-| Human review (`app/review.py`) — confirm/reject/correct + append-only correction log | done (pure; persistence pending) |
+| Human review (`app/review.py`) — confirm/reject/correct + append-only correction log | done (F07, persisted via F09/F12) |
 | DB (`app/db/`) — SQLAlchemy models, money centimes, typed JSON | done |
-| FastAPI API + HTMX UI, outline, PDF export | not started |
+| FastAPI API (`app/api/`, `app/services/`) — profiles, tenders, checks, review, delete | done |
+| French HTMX UI (`app/ui/`, `app/templates/`) — upload, matrix, review, outline, export | done |
+| Memo outline (`app/outline/`) + PDF export (`app/export/`) — WeasyPrint | done |
 
 ## Setup
 
@@ -35,6 +37,8 @@ and Tesseract with `fra`/`ara` language data for OCR (not yet installed in this 
 ```sh
 python -m pip install -r requirements.txt
 cp .env.example .env   # then set LLM_API_KEY (never commit .env)
+uvicorn app.main:app --host 127.0.0.1 --port 8000
+# French UI: http://127.0.0.1:8000/ui/  — JSON API docs: http://127.0.0.1:8000/docs
 ```
 
 ## Configuration
@@ -62,7 +66,17 @@ app/extraction/  windowing, LLM orchestration, deduplication, tender-field merge
 app/llm/         HTTP client, disk cache, output schema, error types
 app/verification/ deterministic excerpt/date/number/param verification, omission guard
 app/rules/       pure deterministic rules R1–R7 (documents, caution, references, qualification, deadline)
-prompts/         versioned extraction prompt (v1)
+app/analysis.py  pure verification → rules → omission coordinator
+app/review.py    pure human review and append-only correction replay
+app/db/          SQLAlchemy models, money centimes, typed JSON, SQLite engine
+app/services/    shared persistence, pipeline, matrix/gaps, outline and storage services
+app/api/         FastAPI JSON routes, schemas, dependencies and error envelope
+app/ui/          French Jinja2/HTMX routes, CSRF, forms and presenters
+app/templates/   French pages and fragments (autoescaped, no CDN)
+app/static/      vendored PicoCSS and htmx only
+app/outline/     memo outline prompt handling and local placeholder filling
+app/export/      WeasyPrint PDF report builder with restricted URL fetcher
+prompts/         versioned extraction and outline prompts
 config/          YAML domain data (empty until §18 OPEN data is verified)
 tests/           unit, security, integration and fixture tests
 .kiro/           steering file and module specs

@@ -20,6 +20,7 @@ from app.llm.errors import LLMTimeoutError, LLMTransportError
 def cfg(tmp_path: Path) -> Config:
     c = Config()
     c.CACHE_DIR = str(tmp_path / "cache")
+    c.LLM_WINDOW_INTERVAL_S = 0.0  # no sleep in tests
     return c
 
 
